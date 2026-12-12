@@ -1,0 +1,13 @@
+GESTURETYPE COMPLETE PACKAGE
+1. GestureType_App_Repo/      App source + APK build files (upload to GitHub, see its README.md)
+2. GestureType_Presentation.pptx   Slides
+3. GestureType_Survey_Paper.pdf    Survey paper
+4. GestureType_App_Code.pdf        App code in PDF
+5. App_Icon.png                    New hand gesture logo
+
+BUILD THE APK ON YOUR PHONE (GitHub):
+a. Upload these files from GestureType_App_Repo to your GitHub repo (replace old ones): index.html, icon.png, icon-round.png, package.json, capacitor.config.json, train_gesturetype.py, README.md
+b. Open .github/workflows/build-apk.yml, tap Edit, replace with the contents of build-apk.yml, Commit.
+c. Actions tab > Build APK > Run workflow. Wait for the green tick.
+d. Open the run, download GestureType-apk (arrow icon), unzip, install app-debug.apk, allow Camera and Microphone.
+Uninstall the old GestureType first if Android refuses to update it.

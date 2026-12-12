@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GestureType</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--tx:#1b2030;--mu:#667;--ac:#3b5bdb;--ok:#2b8a3e;--bd:#dde1ea;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1c1f28;--tx:#eceef4;--mu:#98a;--ac:#7c93ff;--ok:#69db7c;--bd:#2d313d;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px}header h1{font-size:21px;margin:0;flex:1}
+#net{font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd)}#net.on{color:var(--ok)}#net.off{color:#e03131}
+button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
+button.pri,button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.5}
+input[type=text],input:not([type]){width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.vw{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;transform:scaleX(-1)}
+.vw video,.vw canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.seen{margin:8px 0 2px;font-size:22px;font-weight:700;min-height:32px;color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
+.mu{color:var(--mu);font-size:13px}.big{font-size:20px;font-weight:600;word-break:break-word}
+nav{display:flex;gap:6px;margin-bottom:12px}nav button{flex:1;padding:9px 4px;font-size:14px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.stage{position:relative;height:230px;border-radius:12px;background:#0d1020;overflow:hidden}
+.stage canvas{width:100%;height:100%}#lt{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:8px}
+#lt b{font-size:90px;line-height:1;color:#9db0ff}#lt small{font-size:14px;color:#c9d1f5}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.l{width:84px;padding:6px;border:1px solid var(--bd);border-radius:10px;text-align:center}
+.l b{display:block;font-size:26px;color:var(--ac)}.l small{display:block;font-size:11px;color:var(--mu);line-height:1.2}
+.l.hi{background:var(--ac);color:#fff}.l.hi b,.l.hi small{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:5px 10px;font-size:13px}
+.q button{display:block;width:100%;text-align:left;margin:6px 0}.q button.right{border-color:var(--ok);background:var(--ok);color:#fff}.q button.wrong{opacity:.5}
+</style></head><body>
+<header>
+<svg width="40" height="40" viewBox="0 0 64 64" aria-label="GestureType logo"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#2b9bb8"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><g fill="#fff"><rect x="19" y="16" width="6" height="30" rx="3"/><rect x="26" y="10" width="6" height="36" rx="3"/><rect x="33" y="13" width="6" height="33" rx="3"/><rect x="40" y="20" width="6" height="26" rx="3"/><rect x="19" y="32" width="27" height="23" rx="10"/><rect x="13" y="30" width="7" height="24" rx="3.5" transform="rotate(32 16.5 52)"/></g><g fill="#4dd4ac"><ellipse cx="22" cy="18" rx="2.2" ry="2.2"/><ellipse cx="29" cy="12" rx="2.2" ry="2.2"/><ellipse cx="36" cy="15" rx="2.2" ry="2.2"/><ellipse cx="43" cy="22" rx="2.2" ry="2.2"/></g></svg>
+<h1>GestureType</h1><span id="net" class="on">Online</span></header>
+
+<div class="card">
+ <div class="vw"><video id="vid" autoplay playsinline muted></video><canvas id="ov"></canvas></div><canvas id="wk" width="24" height="18" hidden></canvas>
+ <div class="seen" id="seen">Camera is off</div><div class="bar"><i id="pbar"></i></div>
+ <div class="row"><button class="pri" id="cam">Start camera</button><button id="spk">Speak</button><button id="del">Undo</button><button id="cl">Clear</button></div>
+ <div class="mu">Text from your signs (hold a sign for about 1 second to type it)</div><div class="big" id="txt" style="min-height:28px"></div>
+ <div id="eng" class="mu"></div>
+</div>
+
+<nav><button id="t0" class="on">Voice to Sign</button><button id="t1">Teach</button><button id="t2">Spell</button><button id="t3">Quiz</button></nav>
+
+<section id="p0">
+ <div class="card"><div class="stage"><canvas id="stage" width="360" height="230"></canvas><div id="lt"><b id="lb"></b><small id="lc"></small></div></div>
+ <div class="row"><div style="flex:3"><div class="mu">Sign now: <b id="sw">-</b> <span id="sm"></span></div></div></div>
+ <div class="row"><label class="mu" style="flex:1">Speed <input id="spd" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:100%"></label></div>
+ <div class="row"><button class="pri" id="mic">Start listening</button><button id="mclr">Clear</button></div>
+ <div id="mst" class="mu">Needs an internet connection for speech recognition.</div>
+ <div class="big" id="mtx" style="min-height:28px"></div></div>
+</section>
+
+<section id="p1" hidden>
+ <div class="card"><div class="mu">Start the camera above. Type a term, hold your sign, then record. Static = a held handshape. Motion = a sign that moves (about 1.5 seconds). Recorded signs are also replayed by the Voice to Sign stage.</div>
+ <div class="row"><input id="lab" list="terms" placeholder="Term to teach, e.g. derivative"></div><datalist id="terms"></datalist>
+ <div class="row"><button id="rec">Record sign</button><button id="recd">Record motion</button><button id="clr">Delete all</button></div>
+ <div id="cnt" class="mu">No samples yet.</div></div>
+</section>
+
+<section id="p2" hidden>
+ <div class="card"><input id="inp" placeholder="Type a STEM term, e.g. eigenvalue" autocomplete="off">
+ <div class="chips" id="sug"></div>
+ <div class="row"><button class="pri" id="play">Play sequence</button><button id="say">Speak</button></div><div id="def" class="mu"></div></div><div id="out"></div>
+</section>
+
+<section id="p3" hidden><div class="card q" id="quiz"></div></section>
+
+<script>
+const T=[["derivative","Calculus","Rate of change of a function at a point"],["integral","Calculus","Accumulated area under a curve"],["matrix","Math","Rectangular array of numbers"],["vector","Math","Quantity with magnitude and direction"],["eigenvalue","Math","Scalar by which an eigenvector is scaled"],["polynomial","Math","Sum of terms of variables raised to powers"],["theorem","Math","Statement proven from axioms"],["probability","Math","Measure of how likely an event is"],["algorithm","Computing","Finite step-by-step procedure"],["compiler","Computing","Translates source code to machine code"],["binary","Computing","Base-2 number system"],["variable","Computing","Named storage for a value"],["function","Computing","Reusable block mapping inputs to outputs"],["entropy","Physics","Measure of disorder in a system"],["velocity","Physics","Speed with direction"],["acceleration","Physics","Rate of change of velocity"],["voltage","Physics","Electric potential difference"],["resistor","Physics","Component that opposes current"],["isotope","Chemistry","Atoms of one element with different neutron counts"],["catalyst","Chemistry","Speeds a reaction without being consumed"],["molecule","Chemistry","Bonded group of atoms"],["ion","Chemistry","Atom or molecule with a net charge"],["enzyme","Biology","Protein that catalyzes reactions"],["mitosis","Biology","Cell division yielding identical cells"],["neuron","Biology","Nerve cell"],["genome","Biology","Complete set of an organism's DNA"],["photosynthesis","Biology","Plants convert light to chemical energy"],["ecosystem","Biology","Community of organisms and environment"],["hypothesis","Method","Testable proposed explanation"],["equation","Math","Statement that two expressions are equal"]];
+const F={a:"Fist, thumb beside",b:"Flat hand, thumb across palm",c:"Curved C shape",d:"Index up, others touch thumb",e:"Fingers bent, thumb under",f:"Thumb-index circle, 3 up",g:"Index+thumb point sideways",h:"Index+middle sideways",i:"Pinky up",j:"Pinky draws J",k:"Index+middle up, thumb between",l:"L shape thumb+index",m:"Thumb under 3 fingers",n:"Thumb under 2 fingers",o:"Fingers+thumb form O",p:"K shape pointing down",q:"G shape pointing down",r:"Index+middle crossed",s:"Fist, thumb over fingers",t:"Thumb between index+middle",u:"Index+middle up together",v:"Peace sign",w:"Three fingers up",x:"Index hooked",y:"Thumb+pinky out",z:"Index draws Z"};
+const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function speak(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+/* tabs + network */
+function tab(n){[0,1,2,3].forEach(i=>{$("p"+i).hidden=i!=n;$("t"+i).classList.toggle("on",i==n)});if(n==3)newQ()}
+[0,1,2,3].forEach(i=>$("t"+i).onclick=()=>tab(i));
+function net(){const o=navigator.onLine;$("net").textContent=o?"Online":"Offline";$("net").className=o?"on":"off"}
+addEventListener("online",net);addEventListener("offline",net);net();
+
+/* ===== Camera: MediaPipe landmarks + live captions ===== */
+let S=[],stream=null,running=false,last=null,streak=0,out=[],HL=null,tried=false,lastTs=0,buf=[],lastRaw=null,lp=0;
+try{S=JSON.parse(localStorage.getItem("gt_s3")||"[]")}catch(e){}
+T.forEach(t=>{const o=document.createElement("option");o.value=t[0];$("terms").appendChild(o)});
+function stat(){const c={};S.forEach(s=>{const k=s.l+(s.t=="d"?" (motion)":"");c[k]=(c[k]||0)+1});$("cnt").textContent=Object.keys(c).length?Object.entries(c).map(([k,v])=>k+": "+v).join(", "):"No samples yet."}
+function save(){try{localStorage.setItem("gt_s3",JSON.stringify(S))}catch(e){}stat()}
+async function initMP(){tried=true;try{const m=await import("./vision_bundle.mjs");const fs=await m.FilesetResolver.forVisionTasks("./wasm");HL=await m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"./hand_landmarker.task"},runningMode:"VIDEO",numHands:2})}catch(e){HL=null}
+ $("eng").textContent=HL?"Engine: MediaPipe Hands (21 landmarks per hand)":"Engine: simple pixel matching (MediaPipe files not found)"}
+function lm(){const ts=performance.now();if(ts<=lastTs)return null;lastTs=ts;const r=HL.detectForVideo($("vid"),ts);lastRaw=r.landmarks&&r.landmarks.length?r.landmarks:null;if(!lastRaw)return null;
+ const hs=lastRaw.map(h=>{const w=h[0],v=[];h.forEach(p=>v.push(p.x-w.x,p.y-w.y,p.z-w.z));const m=Math.max(1e-6,...v.map(Math.abs));return{x:w.x,v:v.map(x=>+(x/m).toFixed(3))}}).sort((a,b)=>a.x-b.x);
+ const f=[];hs.slice(0,2).forEach(h=>f.push(...h.v));while(f.length<126)f.push(0);return f}
+function pix(){const c=$("wk"),x=c.getContext("2d",{willReadFrequently:true});x.drawImage($("vid"),0,0,24,18);const d=x.getImageData(0,0,24,18).data,f=[];let m=0;
+ for(let i=0;i<d.length;i+=4){const g=(d[i]+d[i+1]+d[i+2])/3;f.push(g);m+=g}m/=f.length;let v=0;f.forEach(g=>v+=(g-m)**2);v=Math.sqrt(v/f.length)||1;return f.map(g=>+((g-m)/v).toFixed(2))}
+const feat=()=>HL?lm():pix();const eng=()=>HL?"m":"p";
+function drawOv(raw){const c=$("ov"),v=$("vid");if(c.width!=(v.videoWidth||640)){c.width=v.videoWidth||640;c.height=v.videoHeight||480}const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(!raw)return;
+ x.lineWidth=4;x.strokeStyle="#4dd4ac";x.fillStyle="#fff";raw.forEach(h=>{CONN.forEach(([a,b])=>{x.beginPath();x.moveTo(h[a].x*c.width,h[a].y*c.height);x.lineTo(h[b].x*c.width,h[b].y*c.height);x.stroke()});h.forEach(p=>{x.beginPath();x.arc(p.x*c.width,p.y*c.height,5,0,7);x.fill()})})}
+function dist(a,b){let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return Math.sqrt(s)}
+function knn(pool,x){if(pool.length<3)return null;const k=pool.map(s=>[dist(x,s.f),s.l]).sort((a,b)=>a[0]-b[0]).slice(0,5),v={};k.forEach(([d,l])=>v[l]=(v[l]||0)+1/(1+d));
+ const tot=Object.values(v).reduce((a,b)=>a+b,0),[l,w]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0];return{l,c:w/tot}}
+function predict(f){const e=eng();let best=knn(S.filter(s=>s.t=="s"&&s.e==e),f);
+ if(HL&&buf.length==12){const d=knn(S.filter(s=>s.t=="d"&&s.e==e),buf.flat());if(d&&(!best||d.c>best.c))best=d}return best}
+$("cam").onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;running=false;$("cam").textContent="Start camera";$("seen").textContent="Camera is off";drawOv(null);return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});$("vid").srcObject=stream;await $("vid").play().catch(()=>{});$("seen").textContent="Loading hand tracking...";if(!tried)await initMP();running=true;$("cam").textContent="Stop camera";loop()}catch(e){$("seen").textContent="Camera unavailable: "+e.name}};
+$("rec").onclick=async()=>{const l=$("lab").value.trim().toLowerCase();if(!stream||!l){$("cnt").textContent="Start the camera and enter a term first.";return}
+ $("rec").disabled=true;let n=0;for(let i=0;i<60&&n<20;i++){const f=feat();if(f){S.push({l,f,t:"s",e:eng()});n++}await wait(60)}$("rec").disabled=false;save();if(!n)$("cnt").textContent="No hand seen. Try again."};
+$("recd").onclick=async()=>{const l=$("lab").value.trim().toLowerCase();if(!stream||!l||!HL){$("cnt").textContent=HL?"Start the camera and enter a term first.":"Motion signs need MediaPipe (APK build).";return}
+ $("recd").disabled=true;$("cnt").textContent="Get ready...";await wait(900);$("cnt").textContent="Sign now";const fr=[];for(let i=0;i<12;i++){const f=feat()||fr[fr.length-1]||new Array(126).fill(0);fr.push(f);await wait(120)}
+ S.push({l,f:fr.flat(),t:"d",e:"m"});$("recd").disabled=false;save()};
+$("clr").onclick=()=>{S=[];save()};
+function step(f){if(!f){$("seen").textContent=HL?"No hand detected":"...";$("pbar").style.width="0";buf=[];last=null;streak=0;return}
+ if(HL){buf.push(f);if(buf.length>12)buf.shift()}const p=predict(f);
+ if(!p){$("seen").textContent="Teach at least one sign (Teach tab)";return}
+ if(p.l!=="idle"&&p.c>.6){$("seen").textContent=p.l+"  "+Math.round(p.c*100)+"%";$("pbar").style.width=Math.round(p.c*100)+"%";if(p.l==last)streak++;else{last=p.l;streak=1}
+  if(streak==10){out.push(p.l);$("txt").textContent=out.join(" ");streak=-15}}
+ else{$("seen").textContent="...";$("pbar").style.width="0";last=null;streak=0}}
+function loop(){if(!running)return;const f=feat();if(HL)drawOv(f?lastRaw:null);const now=performance.now();if(now-lp>=100){lp=now;step(f)}requestAnimationFrame(loop)}
+$("spk").onclick=()=>speak(out.join(" "));$("del").onclick=()=>{out.pop();$("txt").textContent=out.join(" ")};$("cl").onclick=()=>{out=[];$("txt").textContent=""};
+
+/* ===== Voice to Sign: queue + stage ===== */
+let qu=[],playing=false,ei=0,fl=null,rc=null,mic=false,done="",cur="";
+const sp=()=>(+$("spd").value)*(1+Math.max(0,qu.length-2)*.3);
+function clearStage(){const c=$("stage");c.getContext("2d").clearRect(0,0,c.width,c.height)}
+function drawPose(f){const c=$("stage"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);$("lt").style.display="none";
+ const hs=[0,1].map(h=>f.slice(h*63,h*63+63)).filter(v=>v.some(a=>a));if(!hs.length)return;
+ const two=hs.length>1,s=two?c.width*.2:c.height*.36;
+ hs.forEach((v,i)=>{const ox=two?c.width*(i?.3:.7):c.width/2,oy=c.height*.88,P=k=>[ox-v[k*3]*s,oy+v[k*3+1]*s];
+  x.lineWidth=5;x.lineCap="round";x.strokeStyle="#4dd4ac";CONN.forEach(([a,b])=>{const A=P(a),B=P(b);x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()});
+  x.fillStyle="#fff";for(let k=0;k<21;k++){const A=P(k);x.beginPath();x.arc(A[0],A[1],4.5,0,7);x.fill()}})}
+function showLetter(ch){clearStage();$("lt").style.display="flex";$("lb").textContent=ch.toUpperCase();$("lc").textContent=F[ch]}
+async function playWord(w){$("sw").textContent=w;
+ const dm=S.find(s=>s.l==w&&s.t=="d"&&s.e=="m"),sm=S.find(s=>s.l==w&&s.t=="s"&&s.e=="m");
+ if(dm){$("sm").textContent="(your recorded motion)";for(let r=0;r<2;r++)for(let i=0;i<12;i++){drawPose(dm.f.slice(i*126,i*126+126));await wait(120/sp())}return}
+ if(sm){$("sm").textContent="(your recorded sign)";drawPose(sm.f);await wait(1000/sp());return}
+ $("sm").textContent="(fingerspelling)";for(const ch of w){if(!F[ch])continue;showLetter(ch);await wait(650/sp())}await wait(250/sp())}
+async function runQ(){playing=true;while(qu.length){await playWord(qu.shift())}playing=false;$("sw").textContent="-";$("sm").textContent="";clearStage();$("lt").style.display="none"}
+function enqueue(w){qu.push(w);if(!playing)runQ()}
+const words=t=>t.toLowerCase().split(/\s+/).map(w=>w.replace(/[^a-z]/g,"")).filter(Boolean);
+function setText(c){cur=c;const t=(done+" "+cur).trim();$("mtx").textContent=t;const ws=words(t);
+ while(ei<ws.length-1)enqueue(ws[ei++]);clearTimeout(fl);fl=setTimeout(()=>{while(ei<ws.length)enqueue(ws[ei++])},900)}
+function commit(){done=(done+" "+cur).trim();cur=""}
+function micOff(){mic=false;$("mic").textContent="Start listening";$("mst").textContent="Stopped."}
+$("mclr").onclick=()=>{done="";cur="";ei=0;qu=[];$("mtx").textContent=""};
+$("mic").onclick=async()=>{const CP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
+ if(mic){commit();micOff();try{CP?await CP.stop():rc&&rc.stop()}catch(e){}return}
+ if(CP){try{await CP.requestPermissions()}catch(e){}
+  const go=async()=>{try{await CP.start({language:"en-US",partialResults:true,popup:false})}catch(e){$("mst").textContent="Mic error: "+(e.message||e);micOff()}};
+  if(!window._sl){window._sl=1;CP.addListener("partialResults",d=>setText((d.matches||[])[0]||""));CP.addListener("listeningState",d=>{if(d.status==="stopped"&&mic){commit();go()}})}
+  mic=true;$("mic").textContent="Stop listening";$("mst").textContent="Listening... speak now";go();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("mst").textContent="Speech recognition is not supported here. Try Chrome.";return}
+ rc=new SR();rc.continuous=true;rc.interimResults=true;rc.lang="en-US";
+ rc.onstart=()=>{mic=true;$("mic").textContent="Stop listening";$("mst").textContent="Listening... speak now"};
+ rc.onend=()=>{if(mic){commit();try{rc.start()}catch(e){micOff()}}else micOff()};
+ rc.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted"){$("mst").textContent="Mic error: "+e.error;micOff()}};
+ rc.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";setText(t.trim())};
+ try{rc.start()}catch(e){$("mst").textContent="Could not start: "+e.message}};
+
+/* ===== Spell tab ===== */
+let timer=null;
+function render(){const v=$("inp").value.trim().toLowerCase(),o=$("out");o.innerHTML="";const hit=T.find(t=>t[0]==v);$("def").textContent=hit?hit[1]+": "+hit[2]:"";
+ v.split(/\s+/).filter(Boolean).forEach(w=>{const d=document.createElement("div");d.className="card";d.innerHTML="<b>"+esc(w)+"</b><div class='letters'></div>";const L=d.querySelector(".letters");
+  [...w].filter(c=>F[c]).forEach(c=>{const e=document.createElement("div");e.className="l";e.innerHTML="<b>"+c.toUpperCase()+"</b><small>"+F[c]+"</small>";L.appendChild(e)});o.appendChild(d)});
+ const m=v?T.filter(t=>t[0].startsWith(v)&&t[0]!=v).slice(0,6):T.slice(0,6);$("sug").innerHTML="";
+ m.forEach(t=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>{$("inp").value=t[0];render()};$("sug").appendChild(b)})}
+$("inp").oninput=render;
+$("play").onclick=()=>{clearInterval(timer);const ls=[...document.querySelectorAll("#out .l")];let i=0;timer=setInterval(()=>{ls.forEach(l=>l.classList.remove("hi"));if(i>=ls.length){clearInterval(timer);return}ls[i].classList.add("hi");ls[i].scrollIntoView({block:"nearest"});i++},700)};
+$("say").onclick=()=>speak($("inp").value);
+
+/* ===== Quiz ===== */
+let sc=0,n=0;
+function newQ(){const t=T[Math.random()*T.length|0],o=[t];while(o.length<4){const x=T[Math.random()*T.length|0];if(!o.includes(x))o.push(x)}o.sort(()=>Math.random()-.5);
+ const q=$("quiz");q.innerHTML="<div class='mu'>Score "+sc+" / "+n+"</div><p class='big'>"+esc(t[2])+"</p>";
+ o.forEach(x=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>{n++;if(x==t)sc++;[...q.querySelectorAll("button")].forEach(bb=>{bb.classList.add(bb.textContent==t[0]?"right":"wrong");bb.disabled=true});
+  const s=document.createElement("div");s.innerHTML="<p class='mu'>Fingerspell: "+[...t[0]].map(c=>c.toUpperCase()).join(" - ")+"</p>";const nx=document.createElement("button");nx.className="pri";nx.textContent="Next";nx.onclick=newQ;q.append(s,nx)};q.appendChild(b)})}
+render();stat();
+</script></body></html>
